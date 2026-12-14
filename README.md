@@ -30,3 +30,8 @@ Aplikasi desktop pencatat keuangan pribadi berbasis **Python**, **Tkinter**, dan
    # Linux/macOS:
    source .venv/bin/activate
    ```
+2. Pasang alat bantu pengembangan dan pengujian:
+   `pip install -r requirements.txt`
+
+3. Jalankan aplikasi:
+   `python -m src.main`
