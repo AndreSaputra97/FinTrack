@@ -1,0 +1,6 @@
+# Aplikasi FinTrack menggunakan Python Standard Library (tkinter, sqlite3, csv, json, logging, dll.).
+# Dependensi berikut hanya untuk pengembangan, pengujian, dan pemeriksaan kualitas kode:
+pytest>=8.0.0
+coverage>=7.4.0
+ruff>=0.4.0
+mypy>=1.9.0

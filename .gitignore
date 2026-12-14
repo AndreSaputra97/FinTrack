@@ -1,0 +1,31 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Type checker & linter
+.mypy_cache/
+.ruff_cache/
+
+# Local database, exports & runtime logs
+data/fintrack.db
+data/exports/*
+data/logs/*
+!data/exports/.gitkeep
+!data/logs/.gitkeep
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
