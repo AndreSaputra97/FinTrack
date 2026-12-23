@@ -42,7 +42,7 @@ class AnggaranView(ttk.Frame):
             text="Anggaran Bulanan",
             font=("Segoe UI", 15, "bold"),
             foreground=self._palet["text"],
-        ).grid(row=0, column=0, sticky="w")
+        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 33))
         ttk.Label(
             self,
             text="Tetapkan batas pengeluaran bulanan per kategori dan pantau realisasinya.",

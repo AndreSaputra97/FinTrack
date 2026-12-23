@@ -99,7 +99,7 @@ class KategoriRepository:
         except sqlite3.Error as exc:
             raise PenyimpananDatabaseError(f"Gagal memperbarui kategori: {exc}") from exc
 
-    def hapus(self, kategori_id: int) -> None:
+    def hapus_berdasarkan_id(self, kategori_id: int) -> None:
         """Menghapus kategori berdasarkan ID."""
         sql = "DELETE FROM kategori WHERE id = ?;"
         try:
@@ -109,6 +109,8 @@ class KategoriRepository:
                     raise DataTidakDitemukanError(
                         f"Kategori dengan ID {kategori_id} tidak ditemukan."
                     )
+        except DataTidakDitemukanError:
+            raise
         except sqlite3.IntegrityError as exc:
             raise PenyimpananDatabaseError(
                 "Kategori tidak dapat dihapus karena masih digunakan transaksi."

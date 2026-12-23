@@ -54,6 +54,14 @@ class LayananKeuangan:
         for listener in list(self._listeners):
             listener(peristiwa)
 
+    def _beri_tahu(self, event: str) -> None:
+        """Memberi tahu listener/observer jika terdaftar (aman jika belum dipakai)."""
+        listeners = getattr(self, "_listeners", None) or getattr(self, "_observers", None) or ()
+        for callback in listeners:
+            if callable(callback):
+                callback(event)
+
+# Akun
     def ambil_daftar_akun(self) -> list[Akun]:
         """Mengambil seluruh akun terdaftar."""
         return self._akun_repo.ambil_semua()
@@ -65,9 +73,58 @@ class LayananKeuangan:
         self._beri_tahu_perubahan("akun_ditambah")
         return tersimpan
 
+    def ubah_akun(self, akun_id: int, nama: str, jenis: str, saldo: int) -> None:
+        nama_bersih = nama.strip()
+        jenis_bersih = jenis.strip()
+        if akun_id <= 0:
+            raise ValidasiInputError("ID akun tidak valid.")
+        if not nama_bersih:
+            raise ValidasiInputError("Nama akun wajib diisi.")
+        if jenis_bersih not in ("Tunai", "Bank", "E-Wallet"):
+            raise ValidasiInputError("Jenis akun tidak valid.")
+        if saldo < 0:
+            raise ValidasiInputError("Saldo akun tidak boleh kurang dari 0.")
+
+        self._akun_repo.perbarui_info(akun_id, nama_bersih, jenis_bersih, saldo)
+        self._beri_tahu("akun_diubah")
+
+    def hapus_akun(self, akun_id: int) -> None:
+        if akun_id <= 0:
+            raise ValidasiInputError("ID akun tidak valid.")
+        self._akun_repo.hapus_berdasarkan_id(akun_id)
+        self._beri_tahu("akun_dihapus")
+
+
+# Kategori
     def ambil_daftar_kategori(self, jenis: str | None = None) -> list[Kategori]:
         """Mengambil daftar kategori transaksi."""
         return self._kategori_repo.ambil_semua(jenis=jenis)
+
+    def ubah_kategori(self, kategori_id: int, nama: str, jenis: str, deskripsi: str = "") -> Kategori:
+        nama_bersih = nama.strip()
+        jenis_bersih = jenis.strip()
+        if kategori_id <= 0:
+            raise ValidasiInputError("ID kategori tidak valid.")
+        if not nama_bersih:
+            raise ValidasiInputError("Nama kategori wajib diisi.")
+        if jenis_bersih not in ("Pemasukan", "Pengeluaran"):
+            raise ValidasiInputError("Jenis kategori harus Pemasukan atau Pengeluaran.")
+
+        kategori = Kategori(
+            nama=nama_bersih,
+            jenis=jenis_bersih,
+            deskripsi=deskripsi.strip(),
+            id_entitas=kategori_id,
+        )
+        hasil = self._kategori_repo.perbarui(kategori)
+        self._beri_tahu("kategori_diubah")
+        return hasil
+
+    def hapus_kategori(self, kategori_id: int) -> None:
+        if kategori_id <= 0:
+            raise ValidasiInputError("ID kategori tidak valid.")
+        self._kategori_repo.hapus_berdasarkan_id(kategori_id)
+        self._beri_tahu("kategori_dihapus")
 
     def tambah_kategori(self, nama: str, jenis: str, deskripsi: str = "") -> Kategori:
         """Menambahkan kategori baru."""
@@ -76,6 +133,7 @@ class LayananKeuangan:
         self._beri_tahu_perubahan("kategori_ditambah")
         return tersimpan
 
+# Transaksi
     def ambil_daftar_transaksi(
         self,
         jenis: str | None = None,
@@ -136,6 +194,7 @@ class LayananKeuangan:
         self._transaksi_repo.hapus_dan_kembalikan_saldo(transaksi_id)
         self._beri_tahu_perubahan("transaksi_dihapus")
 
+# Anggaran
     def ambil_daftar_anggaran(self, periode: str) -> list[Anggaran]:
         """Mengambil daftar anggaran pada periode YYYY-MM."""
         return self._anggaran_repo.ambil_berdasarkan_periode(periode)
@@ -162,6 +221,7 @@ class LayananKeuangan:
         self._anggaran_repo.hapus_berdasarkan_id(anggaran_id)
         self._beri_tahu("anggaran_dihapus")
 
+# Laporan
     def hitung_ringkasan(self, periode: str | None = None) -> RingkasanKeuangan:
         """Menghitung total saldo seluruh akun serta pemasukan dan pengeluaran."""
         akun_list = self._akun_repo.ambil_semua()

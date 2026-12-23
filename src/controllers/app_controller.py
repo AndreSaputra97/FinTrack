@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Callable
 
+from src.exceptions import ValidasiInputError
 from src.exceptions import FinTrackError
 from src.models.account import Akun
 from src.models.category import Kategori
@@ -44,6 +45,7 @@ class KontrolerAplikasi:
         """Mengambil data ringkasan saldo, pemasukan, dan pengeluaran."""
         return self._keuangan.hitung_ringkasan(periode=periode)
 
+# Akun
     def muat_akun(self) -> list[Akun]:
         """Mengambil daftar akun keuangan."""
         return self._keuangan.ambil_daftar_akun()
@@ -65,6 +67,37 @@ class KontrolerAplikasi:
             self._logger.warning("Gagal menambah akun: %s", exc.message)
             return False, exc.message
 
+    def ubah_akun(
+        self, akun_id: int, nama: str, jenis: str, saldo_teks: str | int
+    ) -> tuple[bool, str]:
+        try:
+            if isinstance(saldo_teks, int):
+                saldo = saldo_teks
+            else:
+                bersih = saldo_teks.strip().replace(".", "").replace(",", "").replace("Rp", "").replace("rp", "")
+                if not bersih:
+                    raise ValidasiInputError("Saldo akun wajib diisi.")
+                saldo = int(bersih)
+
+            self._keuangan.ubah_akun(akun_id, nama, jenis, saldo)
+            self._logger.info("Akun diubah: ID=%d, saldo=%d", akun_id, saldo)
+            return True, "Akun berhasil diperbarui."
+        except ValueError:
+            return False, "Saldo akun harus berupa angka bulat."
+        except FinTrackError as exc:
+            self._logger.warning("Gagal ubah akun ID=%d: %s", akun_id, exc.message)
+            return False, exc.message
+
+    def hapus_akun(self, akun_id: int) -> tuple[bool, str]:
+        try:
+            self._keuangan.hapus_akun(akun_id)
+            self._logger.info("Akun dihapus: ID=%d", akun_id)
+            return True, "Akun berhasil dihapus."
+        except FinTrackError as exc:
+            self._logger.warning("Gagal hapus akun ID=%d: %s", akun_id, exc.message)
+            return False, exc.message
+
+# Kategori
     def muat_kategori(self, jenis: str | None = None) -> list[Kategori]:
         """Mengambil daftar kategori berdasarkan jenis opsional."""
         return self._keuangan.ambil_daftar_kategori(jenis=jenis)
@@ -90,4 +123,23 @@ class KontrolerAplikasi:
             return True, f"Kategori '{kategori.nama}' berhasil ditambahkan."
         except FinTrackError as exc:
             self._logger.warning("Gagal menambah kategori: %s", exc.message)
+            return False, exc.message
+    def ubah_kategori(
+        self, kategori_id: int, nama: str, jenis: str, deskripsi: str = ""
+    ) -> tuple[bool, str]:
+        try:
+            self._keuangan.ubah_kategori(kategori_id, nama, jenis, deskripsi)
+            self._logger.info("Kategori diubah: ID=%d", kategori_id)
+            return True, "Kategori berhasil diperbarui."
+        except FinTrackError as exc:
+            self._logger.warning("Gagal ubah kategori ID=%d: %s", kategori_id, exc.message)
+            return False, exc.message
+
+    def hapus_kategori(self, kategori_id: int) -> tuple[bool, str]:
+        try:
+            self._keuangan.hapus_kategori(kategori_id)
+            self._logger.info("Kategori dihapus: ID=%d", kategori_id)
+            return True, "Kategori berhasil dihapus."
+        except FinTrackError as exc:
+            self._logger.warning("Gagal hapus kategori ID=%d: %s", kategori_id, exc.message)
             return False, exc.message
