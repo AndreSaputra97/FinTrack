@@ -39,7 +39,7 @@ class TransaksiView(ttk.Frame):
             text="Daftar Transaksi",
             font=("Segoe UI", 15, "bold"),
             foreground=self._palet["text"],
-        ).grid(row=0, column=0, sticky="w")
+        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 33))
         ttk.Label(
             self,
             text="Kelola catatan pemasukan dan pengeluaran tersimpan di SQLite.",

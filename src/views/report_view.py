@@ -30,7 +30,7 @@ class LaporanView(ttk.Frame):
             text="Laporan Keuangan",
             font=("Segoe UI", 15, "bold"),
             foreground=self._palet["text"],
-        ).grid(row=0, column=0, sticky="w")
+        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 33))
         ttk.Label(
             self,
             text="Tinjau rekap transaksi dan ekspor laporan ke format CSV atau JSON.",
