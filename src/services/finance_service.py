@@ -155,6 +155,13 @@ class LayananKeuangan:
         self._beri_tahu_perubahan("anggaran_diperbarui")
         return tersimpan
 
+    def hapus_anggaran(self, anggaran_id: int) -> None:
+        """Menghapus anggaran bulanan berdasarkan ID."""
+        if anggaran_id <= 0:
+            raise ValidasiInputError("ID anggaran tidak valid.")
+        self._anggaran_repo.hapus_berdasarkan_id(anggaran_id)
+        self._beri_tahu("anggaran_dihapus")
+
     def hitung_ringkasan(self, periode: str | None = None) -> RingkasanKeuangan:
         """Menghitung total saldo seluruh akun serta pemasukan dan pengeluaran."""
         akun_list = self._akun_repo.ambil_semua()

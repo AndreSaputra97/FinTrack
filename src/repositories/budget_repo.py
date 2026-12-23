@@ -93,3 +93,20 @@ class AnggaranRepository:
                     )
         except sqlite3.Error as exc:
             raise PenyimpananDatabaseError(f"Gagal menghapus anggaran: {exc}") from exc
+
+    def hapus_berdasarkan_id(self, anggaran_id: int) -> None:
+        """Menghapus data anggaran berdasarkan ID di SQLite."""
+        try:
+            with self._db.transaction() as conn:
+                cursor = conn.execute(
+                    "DELETE FROM anggaran WHERE id = ?",
+                    (anggaran_id,),
+                )
+                if cursor.rowcount == 0:
+                    raise DataTidakDitemukanError(
+                        f"Anggaran dengan ID {anggaran_id} tidak ditemukan."
+                    )
+        except DataTidakDitemukanError:
+            raise
+        except sqlite3.Error as exc:
+            raise PenyimpananDatabaseError(f"Gagal menghapus anggaran: {exc}") from exc

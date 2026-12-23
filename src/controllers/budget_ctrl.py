@@ -57,3 +57,13 @@ class KontrolerAnggaran:
         except FinTrackError as exc:
             self._logger.warning("Gagal menyimpan anggaran: %s", exc.message)
             return False, exc.message
+
+    def hapus_anggaran(self, anggaran_id: int) -> tuple[bool, str]:
+        """Menghapus anggaran berdasarkan ID dan mengembalikan status operasi."""
+        try:
+            self._keuangan.hapus_anggaran(anggaran_id)
+            self._logger.info("Anggaran dihapus: ID=%d", anggaran_id)
+            return True, "Anggaran berhasil dihapus."
+        except FinTrackError as exc:
+            self._logger.warning("Gagal menghapus anggaran ID=%d: %s", anggaran_id, exc.message)
+            return False, exc.message
